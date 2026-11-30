@@ -1,0 +1,240 @@
+<title>ISEAR with Small LLMs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* layout: 1280x720 white slides; a finding as the headline, answers on the left, one piece of evidence on the right; the seven answer words are the deck's motif */
+:root {
+  --page: #e9ebef;
+  --paper: #ffffff;
+  --ink: #101318;
+  --muted: #5e6573;
+  --faint: #9aa1ad;
+  --rule: #e4e7ec;
+  --accent: #3047ff;
+  --accent-soft: #eef0ff;
+  --joy: #e0a526; --fear: #6a4c93; --anger: #c8432b; --sadness: #3a6ea5; --disgust: #6b8f3c; --shame: #c06a8c; --guilt: #7a6650;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font-family: var(--body); margin: 0; -webkit-font-smoothing: antialiased; }
+.deck { display: grid; justify-items: center; gap: 28px; padding-block: 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.frame { width: 100%; max-width: 1280px; }
+.slide { width: 1280px; height: 720px; background: var(--paper); position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 18px; padding: 40px 56px 24px; overflow: hidden; transform-origin: top left; box-shadow: 0 1px 2px rgba(16, 19, 24, .08), 0 8px 24px rgba(16, 19, 24, .06); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; color: var(--muted); }
+.top .q { display: flex; gap: 10px; align-items: baseline; color: var(--ink); text-transform: uppercase; letter-spacing: .08em; }
+.top .q b { font-weight: 500; color: var(--accent); }
+.top .ask { text-align: right; max-width: 640px; letter-spacing: 0; font-family: var(--body); font-size: 13.5px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 36px; line-height: 1.08; letter-spacing: -.018em; margin: 0; max-width: 1080px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.body { display: grid; grid-template-columns: 1fr 1.08fr; gap: 40px; min-height: 0; }
+.body.even { grid-template-columns: 1fr 1fr; }
+.body.wide { grid-template-columns: .92fr 1.08fr; }
+.answers { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.a { display: grid; grid-template-columns: 96px 1fr; gap: 14px; font-size: 14px; line-height: 1.4; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.a:last-child { border-bottom: 0; padding-bottom: 0; }
+.a > span { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 2px; }
+.a p { margin: 0; }
+.a b { font-weight: 600; }
+.n { font-weight: 600; font-variant-numeric: tabular-nums; }
+.evidence { display: grid; gap: 12px; align-content: start; min-width: 0; min-height: 0; }
+.evidence img { width: 100%; display: block; }
+.cap { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.big { display: flex; gap: 26px; align-items: flex-end; }
+.big div { display: grid; gap: 2px; }
+.big strong { font-family: var(--display); font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.big strong.hl { color: var(--accent); }
+.big small { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+table { border-collapse: collapse; width: 100%; font-size: 12.8px; font-variant-numeric: tabular-nums; }
+td:first-child { white-space: nowrap; }
+th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 1px solid var(--ink); padding: 4px 6px; white-space: nowrap; }
+td { padding: 4.5px 6px; border-bottom: 1px solid var(--rule); }
+td.r, th.r { text-align: right; white-space: nowrap; }
+td.r { font-family: var(--mono); font-size: 12px; }
+tr.hl td { background: var(--accent-soft); }
+tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.note { font-size: 13.5px; line-height: 1.42; padding: 12px 14px; background: var(--accent-soft); color: var(--ink); }
+.note b { color: var(--accent); font-weight: 600; }
+footer { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .03em; }
+.words { display: flex; gap: 12px; }
+.words i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.words i::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.lora { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 13px; color: var(--ink); padding-top: 4px; }
+.lora figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.lora figcaption { font-size: 10.5px; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
+.lora .w { width: 76px; height: 76px; background: repeating-linear-gradient(45deg, #f1f2f5 0 6px, #e6e8ed 6px 12px); }
+.lora .b { width: 14px; height: 76px; background: var(--accent); }
+.lora .an { width: 76px; height: 14px; background: var(--accent); }
+.lora .side { font-family: var(--body); font-size: 12.5px; color: var(--muted); line-height: 1.4; max-width: 280px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: var(--paper); }
+  .deck { padding: 0; gap: 0; display: block; }
+  .frame { max-width: none; height: auto !important; }
+  .slide { box-shadow: none; transform: none !important; break-after: page; }
+}
+</style>
+
+<main class="deck">
+
+<div class="frame"><section class="slide">
+  <div class="top"><span class="q"><b>1</b> 0-shot and few-shot prompting</span><span class="ask">Which LLM, which framing, and do instruction, examples and sampling matter?</span></div>
+  <h1>The answer format and the choice of examples move accuracy most; the instruction wording barely matters</h1>
+  <div class="body">
+    <div class="answers">
+      <div class="a"><span>Model</span><p><b>Qwen2.5-0.5B-Instruct</b>, the tutorial's model; Llama-3.2-3B is gated. Same size, other families: SmolLM2-360M <span class="n">32%</span>, Qwen3-0.6B <span class="n">26%</span>, vs <span class="n">43%</span> 0-shot. Qwen2.5-1.5B reaches <span class="n">61%</span>: scale matters more than family.</p></div>
+      <div class="a"><span>Framing</span><p>The model answers with the emotion word and I score the first token of each of the 7 words, so every text gets a valid label and a probability. Same accuracy as full-word likelihood (7× slower); free generation gets <span class="n">40%</span> with 3.5% unparseable. Lettered options A–G: <span class="n">29%</span>, with B chosen for 58% of texts.</p></div>
+      <div class="a"><span>Instruction</span><p>Four wordings give <span class="n">42–44%</span>; definitions do not help. All share a label bias, <i>shame</i> for half the texts. Contextual calibration only moves it to <i>fear</i>.</p></div>
+      <div class="a"><span>Examples</span><p>Random examples: <span class="n">36–47%</span> depending on which 7, <span class="n">38–45%</span> from their order alone, and little gain from more. The <b>7 most similar training texts</b> (BGE) give <span class="n">60%</span>: the model copies the closest example's label 57% of the time, like a kNN.</p></div>
+      <div class="a"><span>Sampling</span><p>Greedy is best. Temperature 1 costs <span class="n">6</span> points and 1.5 costs <span class="n">18</span>, as probability leaks off the label set. Top-p 0.5 or a vote over 10 samples recovers it.</p></div>
+    </div>
+    <div class="evidence">
+      <img src="figures/part3/prompting_zero.png" alt="Heatmap of 0-shot dev accuracy for four instructions by seven answer formats; lettered options score 19 to 29 percent, word answers 38 to 46 percent">
+      <img src="figures/part3/prompting_few.png" alt="Dot plot of few-shot dev accuracy: random examples range from 36 to 48 percent, the seven nearest texts reach 60 percent">
+      <div class="cap">Dev set: 700 ISEAR texts, 100 per emotion, from a split separate from the final folds; examples come from the other 5,940 texts. Dashed line: 0-shot with the same instruction. Run on an A100 (Snellius).</div>
+    </div>
+  </div>
+  <footer><span>NLP1 · Project 3 · ISEAR, 7 emotions</span><span class="words"><i style="--c:var(--joy)">joy</i><i style="--c:var(--fear)">fear</i><i style="--c:var(--anger)">anger</i><i style="--c:var(--sadness)">sadness</i><i style="--c:var(--disgust)">disgust</i><i style="--c:var(--shame)">shame</i><i style="--c:var(--guilt)">guilt</i></span></footer>
+</section></div>
+
+<div class="frame"><section class="slide">
+  <div class="top"><span class="q"><b>2</b> Fine-tuning</span><span class="ask">Which approach and why, how does it save resources, which hyperparameters, which tradeoff?</span></div>
+  <h1>LoRA trains under 2% of the weights and lifts dev accuracy from 43% to 73% in a single epoch</h1>
+  <div class="body wide">
+    <div class="answers">
+      <div class="a"><span>Approach</span><p><b>LoRA</b> (Hu et al., 2021): every frozen weight matrix <i>W</i> gets a trainable low-rank update <i>BA</i>. Rank 8 on the attention projections trains <span class="n">1.1M</span> of <span class="n">494M</span> weights (0.22%). The loss is cross-entropy on the gold word's first token, the same 7-way decision the prompt scores.</p></div>
+      <div class="a"><span>Why cheaper</span><p>Frozen weights need no gradients or Adam states, and each fold stores a <span class="n">4–35 MB</span> adapter instead of a 1 GB model. At 0.5B the activations dominate: <span class="n">7.1</span> vs <span class="n">9.2 GB</span> peak, and a step is not faster. The saving grows with model size.</p></div>
+      <div class="a"><span>Search</span><p>One change at a time from rank 8, attention, lr 2e-4, on the dev split. Learning rate 5e-5 or rank 1 costs 2–5 points; rank 64 or all layers gains 5. Accuracy still rises with more data.</p></div>
+      <div class="a"><span>Tradeoff</span><p>I take the cheapest setting within 1 point (the ROPE) of the best: <b>rank 64, one epoch</b> (<span class="n">72.9%</span>) matches rank 8 for two epochs (<span class="n">72.1%</span>) in half the time. All linear layers: +3.3 GB, +31% time, no gain.</p></div>
+    </div>
+    <div class="evidence">
+      <table>
+        <thead><tr><th>Setting (one change from rank 8)</th><th class="r">Trainable</th><th class="r">s / epoch</th><th class="r">Peak GB</th><th class="r">Dev acc.</th></tr></thead>
+        <tbody>
+          <tr><td>0-shot, no training</td><td class="r">0</td><td class="r">–</td><td class="r">–</td><td class="r">43.1</td></tr>
+          <tr><td>Rank 8, attention, lr 2e-4, 1 epoch</td><td class="r">1.1M</td><td class="r">46</td><td class="r">7.1</td><td class="r">67.7</td></tr>
+          <tr><td>… 2 epochs</td><td class="r">1.1M</td><td class="r">91</td><td class="r">7.1</td><td class="r">72.1</td></tr>
+          <tr><td>Rank 1</td><td class="r">0.14M</td><td class="r">45</td><td class="r">7.1</td><td class="r">65.3</td></tr>
+          <tr class="hl"><td>Rank 64 (chosen)</td><td class="r">8.7M</td><td class="r">46</td><td class="r">7.3</td><td class="r">72.9</td></tr>
+          <tr><td>All linear layers</td><td class="r">4.4M</td><td class="r">60</td><td class="r">10.4</td><td class="r">72.7</td></tr>
+          <tr><td>lr 5e-5 / lr 1e-3</td><td class="r">1.1M</td><td class="r">45</td><td class="r">7.1</td><td class="r">63.1 / 70.4</td></tr>
+          <tr><td>10% / 30% of the training texts</td><td class="r">1.1M</td><td class="r">5 / 14</td><td class="r">4.6 / 7.1</td><td class="r">54.3 / 59.7</td></tr>
+          <tr><td>Full fine-tuning, measured over 60 steps</td><td class="r">494M</td><td class="r">36</td><td class="r">9.2</td><td class="r">–</td></tr>
+        </tbody>
+      </table>
+      <div class="lora" aria-label="LoRA: the output is W x plus B A x, with W frozen and B and A trained">
+        <span>h =</span><figure><div class="w"></div><figcaption>W frozen</figcaption></figure><span>x +</span>
+        <figure><div class="b"></div><figcaption>B</figcaption></figure><figure><div class="an"></div><figcaption>A</figcaption></figure><span>x</span>
+        <span class="side">For the query projection W is 896×896; B is 896×r and A is r×896, so rank r trains 2 × 896 × r weights there instead of 802,816.</span>
+      </div>
+      <div class="cap">Dev split as on slide 1; bf16, batch 16, one A100. Full fine-tuning time is 0.097 s per step × 372 steps (LoRA: 0.122 s); accuracy not run.</div>
+    </div>
+  </div>
+  <footer><span>NLP1 · Project 3 · ISEAR, 7 emotions</span><span class="words"><i style="--c:var(--joy)">joy</i><i style="--c:var(--fear)">fear</i><i style="--c:var(--anger)">anger</i><i style="--c:var(--sadness)">sadness</i><i style="--c:var(--disgust)">disgust</i><i style="--c:var(--shame)">shame</i><i style="--c:var(--guilt)">guilt</i></span></footer>
+</section></div>
+
+<div class="frame"><section class="slide">
+  <div class="top"><span class="q"><b>3</b> Comparisons</span><span class="ask">How do the LLM approaches compare, with uncertainty, against Projects 1 and 2, and at what cost?</span></div>
+  <h1>Only fine-tuning clearly beats Projects 1 and 2: LoRA reaches <em>73%</em>, 13 points above the best earlier model</h1>
+  <div class="body even">
+    <div class="answers">
+      <div class="a"><span>Protocol</span><p>All systems use the 10 folds of repeat 0 from Projects 1 and 2, so every comparison is paired by fold. Each choice (instruction, k, LoRA setting, probe layer) was made on the separate dev split. Bayesian correlated t-test with a ROPE of ±1 point, as before; fold-to-fold std is <span class="n">1.2–2.5</span> points.</p></div>
+      <div class="a"><span>Ranking</span><p>0-shot <span class="n">43%</span> &lt; random few-shot <span class="n">47%</span> &lt; nearest few-shot <span class="n">59%</span> &lt; frozen Qwen features + log-linear <span class="n">64%</span> &lt; LoRA <span class="n">73%</span>. Each step is decided (P ≥ 0.99).</p></div>
+      <div class="a"><span>vs P1, P2</span><p>Prompting alone does not beat TF-IDF trained on 6,700 texts; nearest few-shot ties it (P(tie) = <span class="n">0.73</span>). The frozen representation already wins (<span class="n">+4.4</span>, P = 0.996; layer 12 of 24 works best). LoRA adds 10 more: <span class="n">+14.2</span> over Project 1 and <span class="n">+12.9</span> over the BiLSTM, P(better) = 1.00.</p></div>
+      <div class="a"><span>Cost</span><p>The gain needs a GPU. LoRA trains in 51 s per fold on an A100 and labels 660 texts/s there; TF-IDF trains in 0.2 s and labels 100,000 texts/s on a laptop CPU. Few-shot is the worst deal: no training, but 28 examples per prompt cut speed to 84 texts/s for 47%.</p></div>
+    </div>
+    <div class="evidence">
+      <img src="figures/part3/final.png" alt="Per-fold accuracies for nine systems; LoRA at 73.4 percent sits far right, Project 1 and 2 models cluster near 60 percent, prompting systems at 43 to 59 percent">
+      <table>
+        <thead><tr><th>System</th><th class="r">vs P1: better / tie</th><th class="r">Trained</th><th class="r">Train / fold</th><th class="r">Texts / s</th></tr></thead>
+        <tbody>
+          <tr><td>TF-IDF + log-linear (P1)</td><td class="r">–</td><td class="r">56k</td><td class="r">0.2 s CPU</td><td class="r">105k CPU</td></tr>
+          <tr><td>BiLSTM, fastText (P2)</td><td class="r">0.64 / 0.34</td><td class="r">474k</td><td class="r">63 s CPU</td><td class="r">9.2k CPU</td></tr>
+          <tr><td>Qwen few-shot, 7 nearest</td><td class="r">0.06 / 0.73</td><td class="r">0</td><td class="r">–</td><td class="r">123</td></tr>
+          <tr><td>Qwen features + log-linear</td><td class="r">0.996 / 0.00</td><td class="r">6.3k</td><td class="r">1 pass</td><td class="r">~900</td></tr>
+          <tr class="hl"><td>Qwen + LoRA, rank 64</td><td class="r">1.00 / 0.00</td><td class="r">8.7M</td><td class="r">51 s A100</td><td class="r">664</td></tr>
+        </tbody>
+      </table>
+      <div class="cap">Means over the same 10 folds; LLM speeds on one A100 in bf16. 0-shot, calibrated 0-shot and random few-shot are all worse than Project 1 with P = 1.00.</div>
+    </div>
+  </div>
+  <footer><span>NLP1 · Project 3 · ISEAR, 7 emotions</span><span class="words"><i style="--c:var(--joy)">joy</i><i style="--c:var(--fear)">fear</i><i style="--c:var(--anger)">anger</i><i style="--c:var(--sadness)">sadness</i><i style="--c:var(--disgust)">disgust</i><i style="--c:var(--shame)">shame</i><i style="--c:var(--guilt)">guilt</i></span></footer>
+</section></div>
+
+<div class="frame"><section class="slide">
+  <div class="top"><span class="q"><b>4</b> Robustness</span><span class="ask">Domain shift, paraphrases and one more stress test: what do LLMs achieve that earlier models did not?</span></div>
+  <h1>LoRA stays best under every shift; on enISEAR it keeps <em>67%</em> while Projects 1 and 2 fall below 50%</h1>
+  <div class="body">
+    <div class="answers">
+      <div class="a"><span>Shifted data</span><p><b>enISEAR</b> (Troiano et al., 2019): 1,001 texts, same 7 emotions, written in 2018 by UK crowd workers instead of 1990s students in 37 countries, with the emotion word replaced by "…". The human majority vote gets <span class="n">79.5%</span>. <b>GoEmotions</b>: 1,012 Reddit comments; embarrassment → shame and remorse → guilt is a weak mapping (remorse is mostly "sorry to hear").</p></div>
+      <div class="a"><span>Paraphrase</span><p>DIPPER (11B) is too large, so I used back-translation through German (opus-mt) and a rewrite by Qwen2.5-3B. BGE similarity is <span class="n">0.95 / 0.92</span>, words changed <span class="n">31% / 64%</span>, emotion word kept <span class="n">96% / 72%</span>. Reading samples shows some meaning drift ("boyfriend" → "friend").</p></div>
+      <div class="a"><span>Stress test</span><p>Mask emotion words (<i>ashamed, angry, scared…</i>) with "…", as enISEAR does. In Project 2, texts that name their emotion were the easy cases; this tests whether a model reads the event or the keyword.</p></div>
+      <div class="a"><span>What's new</span><p>Earlier models collapse without the keyword (<span class="n">−39</span>, <span class="n">−44</span> points) and on a new population. Frozen Qwen features with 6k trained weights hold <span class="n">63%</span> on enISEAR: pre-training brings knowledge of events and how people react to them.</p></div>
+    </div>
+    <div class="evidence">
+      <img src="figures/part3/robustness.png" alt="Heatmap of macro-F1 for seven systems on six test sets; LoRA scores 72, 63, 71, 69, 66 and 54, Project 1 and 2 models fall to 46 to 47 on enISEAR">
+      <table>
+        <thead><tr><th>System</th><th class="r">Names emotion (194): orig. → masked</th><th class="r">Same label: BT / LLM</th></tr></thead>
+        <tbody>
+          <tr><td>TF-IDF + log-linear (P1)</td><td class="r">85.6 → 46.9</td><td class="r">80 / 62</td></tr>
+          <tr><td>BiLSTM, fastText (P2)</td><td class="r">87.1 → 43.3</td><td class="r">81 / 71</td></tr>
+          <tr><td>Qwen 0-shot</td><td class="r">89.2 → 25.3</td><td class="r">85 / 70</td></tr>
+          <tr><td>Qwen features + log-linear</td><td class="r">73.7 → 55.2</td><td class="r">80 / 71</td></tr>
+          <tr class="hl"><td>Qwen + LoRA</td><td class="r">92.8 → 59.3</td><td class="r">91 / 84</td></tr>
+        </tbody>
+      </table>
+      <div class="cap">Heatmap: macro-F1 (%). All models trained on fold 0 of repeat 0 and tested on its 743 texts, their altered versions, and the two shifted sets. Table: accuracy (%) and agreement with the prediction on the original text (%).</div>
+    </div>
+  </div>
+  <footer><span>NLP1 · Project 3 · ISEAR, 7 emotions</span><span class="words"><i style="--c:var(--joy)">joy</i><i style="--c:var(--fear)">fear</i><i style="--c:var(--anger)">anger</i><i style="--c:var(--sadness)">sadness</i><i style="--c:var(--disgust)">disgust</i><i style="--c:var(--shame)">shame</i><i style="--c:var(--guilt)">guilt</i></span></footer>
+</section></div>
+
+<div class="frame"><section class="slide">
+  <div class="top"><span class="q"><b>5</b> Avoiding errors · extra mile</span><span class="ask">Ideas to improve or to avoid leading users to errors, one argued and tested</span></div>
+  <h1>LoRA knows when it is unsure: answering its most confident half gives <em>95%</em> accuracy, and 85% on enISEAR</h1>
+  <div class="body">
+    <div class="answers">
+      <div class="a"><span>Ideas</span><p><b>1. Abstain when unsure</b> and pass the text to a person. <b>2. Ask for the appraisal first</b>: who caused the event, was it expected, could it be changed. Appraisal theory says these decide the emotion, and they survive masking. <b>3. A larger model</b>: Qwen2.5-1.5B is <span class="n">+18</span> points 0-shot.</p></div>
+      <div class="a"><span>Why 1 works</span><p>It needs no new data and no extra pass, only a threshold on the probability the model already outputs. It is useful only if confidence ranks errors well. LoRA's probabilities are calibrated (ECE <span class="n">0.03</span>, also on enISEAR), unlike TF-IDF's (<span class="n">0.20</span> in-domain).</p></div>
+      <div class="a"><span>Tested</span><p>Risk–coverage on the fold-0 test set and on enISEAR. At half coverage LoRA is right <span class="n">95%</span> / <span class="n">85%</span> of the time, Project 1 <span class="n">82%</span> / <span class="n">63%</span>. 0-shot stays confidently wrong under shift (ECE <span class="n">0.31</span>).</p></div>
+      <div class="a"><span>Negative</span><p>Answering only when the original and both paraphrases agree covers <span class="n">79%</span> at <span class="n">80.0%</span> accuracy. Max probability at the same coverage gives <span class="n">80.8%</span>, for one pass instead of three plus a paraphraser.</p></div>
+    </div>
+    <div class="evidence">
+      <img src="figures/part3/selective.png" alt="Risk-coverage curves on ISEAR and enISEAR; the LoRA curve lies above all others at every coverage">
+      <table>
+        <thead><tr><th>System</th><th class="r">ECE ISEAR / enISEAR</th><th class="r">Acc. at 50% coverage</th><th class="r">AURC</th></tr></thead>
+        <tbody>
+          <tr><td>TF-IDF + log-linear (P1)</td><td class="r">0.20 / 0.12</td><td class="r">82.2 / 62.6</td><td class="r">0.18 / 0.34</td></tr>
+          <tr><td>BiLSTM, fastText (P2)</td><td class="r">0.08 / 0.13</td><td class="r">84.1 / 67.8</td><td class="r">0.17 / 0.31</td></tr>
+          <tr><td>Qwen 0-shot</td><td class="r">0.18 / 0.31</td><td class="r">66.0 / 36.4</td><td class="r">0.29 / 0.56</td></tr>
+          <tr class="hl"><td>Qwen + LoRA</td><td class="r">0.03 / 0.02</td><td class="r">95.4 / 85.0</td><td class="r">0.09 / 0.15</td></tr>
+        </tbody>
+      </table>
+      <div class="cap">ECE: expected calibration error, 10 bins. AURC: area under the risk–coverage curve, lower is better. Models trained on fold 0; 743 ISEAR test texts, 1,001 enISEAR texts.</div>
+    </div>
+  </div>
+  <footer><span>NLP1 · Project 3 · ISEAR, 7 emotions</span><span class="words"><i style="--c:var(--joy)">joy</i><i style="--c:var(--fear)">fear</i><i style="--c:var(--anger)">anger</i><i style="--c:var(--sadness)">sadness</i><i style="--c:var(--disgust)">disgust</i><i style="--c:var(--shame)">shame</i><i style="--c:var(--guilt)">guilt</i></span></footer>
+</section></div>
+
+</main>
+
+<script>
+function fit() {
+  document.querySelectorAll(".frame").forEach(function (frame) {
+    var slide = frame.firstElementChild;
+    var scale = Math.min(1, frame.clientWidth / 1280);
+    slide.style.transform = "scale(" + scale + ")";
+    frame.style.height = 720 * scale + "px";
+  });
+}
+window.addEventListener("resize", fit);
+window.addEventListener("beforeprint", function () {
+  document.querySelectorAll(".frame").forEach(function (f) { f.firstElementChild.style.transform = "none"; f.style.height = "auto"; });
+});
+window.addEventListener("afterprint", fit);
+fit();
+</script>

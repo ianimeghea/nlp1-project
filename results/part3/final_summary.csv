@@ -1,0 +1,12 @@
+,accuracy,accuracy,macro_f1,macro_f1
+,mean,std,mean,std
+system,,,,
+bilstm,0.6049,0.0147,0.5998,0.0172
+few-shot,0.4725,0.0251,0.4653,0.0334
+few-shot-nearest,0.5883,0.0119,0.589,0.0124
+lora,0.7335,0.0134,0.7317,0.0136
+pool-trainable,0.6001,0.0135,0.5969,0.0155
+probe,0.6359,0.0153,0.6338,0.0155
+tfidf-loglin,0.5916,0.0174,0.5889,0.0181
+zero-shot,0.4292,0.0129,0.44,0.0147
+zero-shot-calibrated,0.4407,0.0162,0.4403,0.0194

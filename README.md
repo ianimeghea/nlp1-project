@@ -67,3 +67,48 @@ python -m part2.errors
 | `part2/analyze.py` | search and final comparisons, figures |
 | `part2/errors.py` | features and Bayesian correctness model |
 | `slides_part2.html` | backup slides (`slides_part2.pdf`) |
+
+# NLP1 Project 3: LLM classifiers on ISEAR
+
+Model: [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), compared on the dev split with
+SmolLM2-360M-Instruct, Qwen3-0.6B and Qwen2.5-1.5B-Instruct (Llama-3.2-3B is gated).
+Framing: the model answers with the emotion word; each of the 7 words is scored by its first token, so every text gets a label and a distribution.
+Prompting: 4 instructions × 2 answer formats × generation/scoring/contextual calibration; few-shot number, order and choice
+(random draws and nearest neighbours by [BGE](https://huggingface.co/BAAI/bge-large-en-v1.5) embeddings); temperature and top-p.
+Fine-tuning: LoRA (peft) with cross-entropy on the answer token; one-factor-at-a-time search on the dev split, and the cheapest
+setting within 1 point of the best is kept. Also: a linear probe on frozen Qwen hidden states.
+Evaluation: the 10 folds of repeat 0 from Projects 1 and 2 (same folds, paired), Bayesian correlated t-test with a ROPE of 1 point.
+Robustness (models trained on fold 0): emotion words masked as "...", back-translation through German
+([opus-mt](https://huggingface.co/Helsinki-NLP/opus-mt-en-de)), rewriting by Qwen2.5-3B-Instruct,
+[enISEAR](https://www.romanklinger.de/data-sets/) (Troiano et al., 2019) and [GoEmotions](https://huggingface.co/datasets/google-research-datasets/go_emotions)
+(Demszky et al., 2020) mapped to the ISEAR labels. Extra mile: selective prediction (risk–coverage) and calibration.
+
+The GPU parts ran on Snellius (one A100 per job, `part3/job.sh`); the Project 1/2 baselines and the analysis ran on a laptop.
+
+## Reproduce
+
+```bash
+pip install -r requirements.txt
+mkdir -p logs
+sbatch -J p3-prompting part3/job.sh "part3.prompting few" "part3.prompting sampling" "part3.prompting models" "part3.prompting zero"
+sbatch -J p3-finetune part3/job.sh "part3.finetune"
+sbatch -J p3-paraphrase part3/job.sh "part3.paraphrase"
+sbatch -J p3-final --dependency=afterok:<the three job ids> part3/job.sh \
+  "part3.cv zero-shot few-shot few-shot-nearest probe lora" "part3.robustness zero-shot few-shot few-shot-nearest lora probe"
+python -m part3.robustness tfidf-loglin bilstm
+python -m part3.analyze
+```
+
+| file | |
+|---|---|
+| `part3/llm.py` | model loading, prompts, scoring of the answer options, generation, hidden-state features |
+| `part3/splits.py` | folds, dev split, few-shot example selection |
+| `part3/prompting.py` | 0-shot, few-shot, sampling and other-model experiments on the dev split |
+| `part3/finetune.py` | LoRA training loop, hyperparameter search, LoRA vs full fine-tuning resources |
+| `part3/cv.py` | final 10-fold runs of every LLM system |
+| `part3/testsets.py` | enISEAR, GoEmotions and emotion-word masking |
+| `part3/paraphrase.py` | back-translation and LLM paraphrases with quality measures |
+| `part3/robustness.py` | every system on every stress test |
+| `part3/analyze.py` | tables, Bayesian comparisons and figures |
+| `part3/job.sh` | Snellius job script |
+| `slides_part3.html` | backup slides (`slides_part3.pdf`) |

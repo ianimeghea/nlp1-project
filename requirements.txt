@@ -15,3 +15,8 @@ jax
 numpyro
 arviz
 nltk
+transformers
+peft
+accelerate
+sentencepiece
+sacremoses

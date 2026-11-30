@@ -1,0 +1,106 @@
+{
+ "trainable": 8650752,
+ "train_seconds": 50.59836554527283,
+ "inference_per_second": 663.9599430161763,
+ "name": "r64",
+ "config": {
+  "r": 64,
+  "alpha": 128,
+  "targets": "attention",
+  "lr": 0.0002,
+  "epochs": 1,
+  "fraction": 1.0
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "inference_per_second": 659.1895151319651,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.77386808395386,
+   "loss": 0.9483403385612383,
+   "memory_gb": 7.243105792
+  },
+  {
+   "fold": 1,
+   "inference_per_second": 673.245344764191,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.14033794403076,
+   "loss": 0.9310466037911661,
+   "memory_gb": 7.242081792
+  },
+  {
+   "fold": 2,
+   "inference_per_second": 670.8772820535894,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.27264142036438,
+   "loss": 0.9244668814910656,
+   "memory_gb": 7.243079168
+  },
+  {
+   "fold": 3,
+   "inference_per_second": 642.1262733606129,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.30040001869202,
+   "loss": 0.9349053687812608,
+   "memory_gb": 7.24310784
+  },
+  {
+   "fold": 4,
+   "inference_per_second": 678.5804605397387,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.190850019454956,
+   "loss": 0.9529968935764578,
+   "memory_gb": 7.244303872
+  },
+  {
+   "fold": 5,
+   "inference_per_second": 650.5710136770793,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.51046299934387,
+   "loss": 0.9425747941056507,
+   "memory_gb": 7.24206336
+  },
+  {
+   "fold": 6,
+   "inference_per_second": 679.736649063372,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.56079173088074,
+   "loss": 0.9226503724401648,
+   "memory_gb": 7.241747968
+  },
+  {
+   "fold": 7,
+   "inference_per_second": 662.0657016760475,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.5331871509552,
+   "loss": 0.9528739433111757,
+   "memory_gb": 7.243761152
+  },
+  {
+   "fold": 8,
+   "inference_per_second": 683.3982074533682,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.33546328544617,
+   "loss": 0.9549596780581338,
+   "memory_gb": 7.241666048
+  },
+  {
+   "fold": 9,
+   "inference_per_second": 639.8089824418,
+   "epoch": 1,
+   "steps": 418,
+   "seconds": 50.59836554527283,
+   "loss": 0.9293486500185643,
+   "memory_gb": 6.799734784
+  }
+ ]
+}
